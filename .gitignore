@@ -1,0 +1,12 @@
+node_modules/
+ios/Pods/
+ios/build/
+android/.gradle/
+android/build/
+android/app/build/
+*.xcworkspace
+*.xcuserstate
+.expo/
+dist/
+.DS_Store
+*.log
