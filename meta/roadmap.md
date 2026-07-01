@@ -2,30 +2,46 @@
 
 > 前置条件：已完成 `react-source-study` 的 React 源码学习（Day1-15+，覆盖 JSX/Fiber/diff/commit/Hooks/Context/Lane 并发/Suspense）。本路线图建立在这些知识之上，不重复讲 React 基础。
 >
-> 共 8 周，每天 2-4 小时。源码学习为主线，实战开发穿插在每周末尾巩固。
+> **2026-07-01 更新**：应学习者要求，由原 8 周/36 天压缩为 **20 天**，且本轮以"一次性完整教程输出"方式产出 `notes/day1.md ~ day20.md`（不走每日交互打卡流程）。**demos/ 与 summary 类文件保留给学习者后续实际动手/复盘时按 `STUDY_PROTOCOL.md` 规则真实产出**，不在本轮伪造实验结果或踩坑记录（违反"实测优先"硬规则）。
 
-| 周 | 主题 | Day 范围 | 说明 |
-|---|---|---|---|
-| W1 | RN 整体架构 + 新旧架构对比 + Metro 打包原理 | D1-D5 | 从"RN 是什么"讲到 Bridge 时代的三线程模型（JS/Native/Shadow），Metro 如何把 JS bundle 打包进 App |
-| W2 | 旧架构核心：Bridge 通信机制 + MessageQueue 序列化协议 | D6-D9 | JS↔Native 异步通信、批处理、序列化开销，理解为什么新架构要革掉它 |
-| W3 | 新架构核心一：JSI（JavaScript Interface）+ Hermes 引擎 | D10-D13 | JSI 如何让 JS 直接同步调用 C++，Hermes 字节码预编译、GC 机制 |
-| W4 | 新架构核心二：Fabric 渲染器 + Shadow Tree + Yoga 布局引擎 | D14-D18 | Fabric 如何复用 React Reconciler、Shadow Tree 与 Fiber 树的对应关系、Yoga 如何算 Flexbox 布局 |
-| W5 | 新架构核心三：TurboModules + Codegen | D19-D21 | 原生模块按需加载、类型安全的 JS-Native 接口生成 |
-| W6 | 跨端工程化实战一：导航/状态管理/原生模块封装 | D22-D26 | React Navigation 源码简读、Zustand/Redux 在 RN 的适配、自己封装一个原生模块 |
-| W7 | 跨端工程化实战二：性能优化 + 打包发布 + Hermes 字节码分析 | D27-D31 | 列表虚拟化(FlashList)、启动优化、CodePush/OTA、多端构建发布 |
-| W8 | 综合项目：自研 mini-bridge 或 mini-fabric 复刻 + 面试包装 | D32-D36 | 用 200-500 行代码复刻一个简化版 Bridge 或 Shadow Tree diff，产出面试口述稿 |
+## 20 天路线图
+
+| Day | 主题 | 类型 |
+|---|---|---|
+| D1 | RN 整体架构总览：新旧架构对比 + 三线程模型 + Metro 打包三阶段 | 源码 |
+| D2 | 旧架构核心：Bridge 通信机制 + MessageQueue 序列化协议 | 源码 |
+| D3 | 旧架构问题总结 + 新架构四大重构动机（过渡串讲） | 源码 |
+| D4 | JSI（JavaScript Interface）：HostObject、同步调用、C++ 直连 | 源码 |
+| D5 | Hermes 引擎：字节码预编译（AOT）、无 JIT 设计、Hades GC | 源码 |
+| D6 | Fabric 渲染器总览：Shadow Tree + 渲染管线三阶段 Render/Commit/Mount | 源码 |
+| D7 | Fabric 细节：C++ Tree Diffing、View Flattening、与 React Fiber 的协作边界 | 源码 |
+| D8 | RuntimeScheduler：事件循环模型、优先级调度、对齐 React Concurrent | 源码 |
+| D9 | Yoga 布局引擎：Flexbox 算法、YGNode、测量与布局两阶段 | 源码 |
+| D10 | TurboModules + Codegen：spec 生成原生代码、懒加载注册机制 | 源码 |
+| D11 | 新旧架构综合对比 + 迁移路径（面试串讲日） | 串讲 |
+| D12 | 实战一：React Navigation 源码简读 + Zustand/Redux 在 RN 的适配 | 实战 |
+| D13 | 实战二：手写一个 TurboModule 原生模块（JS spec → Codegen → 原生实现） | 实战 |
+| D14 | 实战三：自定义 Fabric Native Component | 实战 |
+| D15 | 性能优化一：列表虚拟化原理（FlashList/VirtualizedList）+ 启动优化 | 实战 |
+| D16 | 性能优化二：Hermes 字节码分析 + 内存/掉帧排查方法论 | 实战 |
+| D17 | 打包发布：Metro 深入 + OTA 热更新 + 多端构建发布流程 | 实战 |
+| D18 | 综合项目预备：设计一个 mini-bridge / mini-shadow-tree-diff 复刻方案 | 综合 |
+| D19 | 综合项目：编码实现 mini-bridge 或 mini shadow-tree diff（200-500 行） | 综合 |
+| D20 | 复盘总结：全量认知纠正归档 + 面试口述稿整理 | 综合 |
 
 ## 与 React 源码学习的映射关系（类比索引）
 
-| RN 概念 | 对应 React 源码已学概念 | 差异点 |
-|---|---|---|
-| Fabric Reconciler | Fiber Reconciler（Day3-5） | 复用同一套 diff 算法，commit 阶段操作对象从 DOM 节点换成 ShadowNode |
-| Shadow Tree | Fiber 树 / 影子渲染树 | Shadow Tree 是 C++ 层的渲染树，与 JS 层 Fiber 树通过 Fabric 双向映射 |
-| Hooks (useState/useEffect) | Day6-9 学过的 Hooks 实现 | 实现完全一致，只是宿主环境的 commit 副作用目标不同 |
-| Lane 优先级调度 | Day10 学过的 Lane 模型 | RN 新架构下同样复用，用于原生渲染的优先级调度 |
-| JSI | 无直接对应 | React 源码没有这层，是 RN 独有的 JS-Native 桥接层，需要单独学习 |
-| Bridge/MessageQueue | 无直接对应 | RN 旧架构独有的异步通信机制，新架构已用 JSI 替代 |
+| RN 概念 | 对应 React 源码已学概念 | 差异点 | 类型标注 |
+|---|---|---|---|
+| Fabric 渲染管线的 Render 阶段 | Fiber Reconciler 生成 Fiber 树（Day3-5） | React 层仍是同一套 Reconciler/Fiber，只是产出目标变成 C++ 层的 React Shadow Tree | 源码事实（reactnative.dev/architecture/render-pipeline） |
+| Fabric 的 Tree Diffing（Mount 阶段） | Fiber 的 diff 算法 | **不是同一套代码**：Mount 阶段的树差异计算"entirely in C++"，是独立于 Reconciler 的 Shadow Tree 层比较，只是消费 Reconciler 的输出 | 源码事实（同上），纠正常见误传"Fabric 复用 Fiber diff 算法" |
+| Shadow Tree | Fiber 树 | Shadow Tree 是 C++ 层不可变（immutable）、可多版本共存的渲染树；Fiber 树在 JS 层通过 JSI 持有对应 Shadow Node 的指针 | 源码事实 |
+| Hooks（useState/useEffect） | Day6-9 学过的 Hooks 实现 | 实现机制完全一致（同一套 react-reconciler），commit 阶段的副作用目标从 DOM 变成 Shadow Node/原生 View | 类比（工程经验，非逐行源码对照） |
+| RuntimeScheduler | React 的 Scheduler（Day10 Lane 模型的调度基础） | RuntimeScheduler 是 RN 宿主层的任务调度器，让 React Scheduler 能在原生平台上稳定运行，弭平 Web/原生的调度差异 | 源码事实（reactnative.dev + juejin 技术长文，需以官方文档为准） |
+| JSI | 无直接对应 | React 源码没有这层，是 RN 独有的 JS-Native 桥接层 | — |
+| Bridge/MessageQueue | 无直接对应 | RN 旧架构独有的异步通信机制，新架构已用 JSI 替代 | — |
+| Yoga | 无直接对应 | React DOM 场景下浏览器自带布局引擎，RN 没有宿主布局引擎，必须自己实现 Flexbox | — |
 
 ---
 
-_最后更新：2026-07-01_
+_最后更新：2026-07-01，压缩为 20 天版本_

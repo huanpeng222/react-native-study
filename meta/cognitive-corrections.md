@@ -2,8 +2,78 @@
 
 > 格式：`[DayN] 我之前以为... 其实是...`
 >
-> 每天学完从 `notes/dayN-summary.md` 提取 3-5 条追加到这里，作为面试前的"认知纠正速查表"。
+> 本清单为 20 天教程一次性生成版本的全量归档（2026-07-01）。综合项目周（Day18-19）的认知纠正为空白，需学习者实际完成动手实验/编码后真实回填，不由 AI 代填。
 
 ---
 
-（暂无记录，从 Day1 学完后开始累计）
+## Day1 · RN 整体架构总览
+
+1. 我之前以为新架构只是"优化了一下 Bridge 的性能"，其实是直接废弃了整个异步消息桥接模式，JS 和 Native 现在可以同步互调。
+2. 我之前以为 RN 的渲染树和 React 的 Fiber 树是一回事，其实是 Fiber 树仍在 JS 层由 Reconciler 维护，而 Shadow Tree 是 C++ 层的另一棵树，两者通过 JSI 建立指针关联。
+3. 我之前以为 Metro 只是"RN 专用的 Webpack"，其实是它的三阶段模型（Resolution/Transformation/Serialization）是独立设计的，且默认输出单一 bundle。
+
+## Day2 · Bridge 通信机制
+
+1. 我之前以为 Bridge 是"每次调用都发一次消息"，其实是同一轮 JS 执行栈里的所有调用会被攒进队列，一次性批量发送。
+2. 我之前以为 `NativeModules.XXX` 对象是运行时动态代理生成的，其实是启动时基于配置表预生成的一批包装对象。
+3. 我之前以为原生方法的回调参数可以是任意值，其实是必须是可序列化的值——异步桥接架构下的硬约束。
+
+## Day3 · 新架构四大重构动机
+
+1. 我之前以为新架构是四个互相独立的优化点，其实是一个有依赖顺序的分层重构：JSI 是地基，Fabric 和 TurboModules 建立在其上，RuntimeScheduler 协调整体调度。
+2. 我之前以为升级新架构对业务代码影响很大，其实是官方结论——纯 JS 业务代码基本不用改，冲击主要在原生模块/组件层。
+3. 我之前以为"支持并发渲染"只是 React 那边的事，其实是旧架构的"单一可变 UI 树"从底层就堵死了并发渲染的可能性。
+
+## Day4 · JSI
+
+1. 我之前以为 JSI 是某种"协议规范"，其实是一层实打实的 C++ 抽象基类接口（Runtime/HostObject/Function）。
+2. 我之前以为 JS 对象"直接拿到"C++ 对象引用是黑魔法，其实是通过 HostObject 把 C++ 对象包装成特殊 JS Object，语法不变、底层触发 get/set 虚函数。
+3. 我之前以为 JSI 只是给 TurboModules 用的，其实是它是与 React Native 无关的通用 JS-Native 桥接层，Fabric、TurboModules、第三方库都基于它构建。
+
+## Day5 · Hermes 引擎
+
+1. 我之前以为 Hermes 追求"JS 执行更快"，其实是它只优化冷启动 TTI、包体积、内存占用三个指标。
+2. 我之前以为没有 JIT 就是"技术落后"，其实是团队评估过 JIT 对这三个指标是负向收益，主动砍掉。
+3. 我之前以为 GC 停顿不可避免，其实是 Hades GC 通过后台线程标记、限制段大小，把主线程停顿压缩到很小量级。
+
+## Day6 · Fabric 渲染管线
+
+1. **【高价值纠正】** 我之前以为 Fabric "复用了 React Fiber 的 diff 算法"，其实是 Fabric 在 Mount 阶段的 Tree Diffing 是完全独立的 C++ 实现，只是消费 Reconciler 产出的新 Shadow Tree 作为输入。
+2. 我之前以为自定义组件也会在 Shadow Tree 里有对应节点，其实是只有 Host Component 才会创建 Shadow Node。
+3. 我之前以为 Layout Calculation 和 Tree Diffing 是同一阶段的事，其实是分属 Commit 和 Mount 两个不同阶段，执行线程也不同。
+
+## Day7 · Fabric 细节 + 线程模型
+
+1. **【高价值纠正】** 我之前以为新架构沿用旧架构三线程模型，其实是新架构简化为两个线程：JS Thread + UI Thread，Shadow Thread 角色不再独立存在。
+2. 我之前以为渲染阶段永远发生在 JS 线程，其实是遇到高优先级/离散事件时，整个 Render 阶段可以同步切到 UI 线程执行。
+3. 我之前以为 View Flattening 是"渲染完之后额外做的优化扫描"，其实是内置在 Mount 阶段的 Diffing 步骤里同步完成，不产生额外 CPU 开销。
+
+## Day8 · RuntimeScheduler
+
+1. 我之前以为 RuntimeScheduler 只是"把 React 的 Scheduler 从 JS 挪到了 C++"，其实是宿主级调度基础设施，让原生平台参与控制调度，React 自己的 Scheduler 逻辑仍在 JS 层运行。
+2. 我之前以为"可中断渲染"只是纯算法概念，其实是依赖具体探测接口 `getShouldYield`，是跨语言协作实现的能力。
+3. 我之前以为 RuntimeScheduler 是一次性设计定型的模块，其实是源码里存在 Legacy/Modern 两套并行实现。
+
+## Day9 · Yoga 布局引擎
+
+1. 我之前以为 RN 的 Flexbox 和 Web CSS Flexbox 完全一样，其实是官方文档明确列出至少 4 项默认值/语法差异。
+2. 我之前以为 `flexDirection` 默认值两端应该一致，其实是官方刻意把 RN 默认设为 `column`（Web 是 `row`）。
+3. 我之前以为 Yoga 布局计算和文本测量是同一套逻辑，其实是遇到 Text/TextInput 时 Yoga 会把测量工作回调给宿主平台完成。
+
+## Day10 · TurboModules + Codegen
+
+1. **【高价值纠正】** 我之前以为 Codegen 是运行时"动态生成绑定代码"，其实是构建阶段的静态代码生成步骤，生成的是参与正常编译链接的真实源文件。
+2. 我之前以为类型安全只是 IDE 层面的提示，其实是 Codegen 生成的抽象类/接口会在编译期强制校验，不匹配直接编译失败。
+3. 我之前以为懒加载是框架内部黑盒优化，其实是有具体可见的 API `TurboModuleRegistry.getEnforcing(name)`，实例化时机就是这次调用触发的。
+
+## Day11-17 · 串讲与实战周
+
+Day11 为串讲整合日，无新增认知纠正条目（已在混淆点校准表汇总 Day1-10 核心易错点）。Day12-17 为实战引导日，认知纠正需基于学习者实际动手结果真实回填，本轮一次性生成未代填，避免违反"实验必须本地实测"硬规则。
+
+## Day18-20 · 综合项目周
+
+留空，需学习者完成 mini-bridge/mini-shadow-tree-diff 实际编码后，将真实踩坑与理解偏差回填于此。这批认知纠正预期价值最高——因为是亲手实现暴露出的理解偏差，不应由 AI 代写。
+
+---
+
+_最后更新：2026-07-01，20 天教程一次性生成版本全量归档_
