@@ -8,9 +8,9 @@
 
 | Day | 主题 | 类型 |
 |---|---|---|
-| D1 | RN 整体架构总览：新旧架构对比 + 三线程模型 + Metro 打包三阶段 | 源码 |
-| D2 | 旧架构核心：Bridge 通信机制 + MessageQueue 序列化协议 | 源码 |
-| D3 | 旧架构问题总结 + 新架构四大重构动机（过渡串讲） | 源码 |
+| D1 | 从 React Web 出发理解 RN：代码对比 + 渲染目标差异 + 通信直觉 | 源码 |
+| D2 | 代码到像素的渲染链路：JSX → Fiber → Shadow Tree → Yoga → 原生View 全景 | 源码 |
+| D3 | 新旧架构对开发者的实际影响：踩坑对照 + 面试版总结 | 串讲 |
 | D4 | JSI（JavaScript Interface）：HostObject、同步调用、C++ 直连 | 源码 |
 | D5 | Hermes 引擎：字节码预编译（AOT）、无 JIT 设计、Hades GC | 源码 |
 | D6 | Fabric 渲染器总览：Shadow Tree + 渲染管线三阶段 Render/Commit/Mount | 源码 |

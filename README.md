@@ -16,9 +16,9 @@ React Native 源码学习项目，是 [react-source-study](https://github.com/hu
 
 | Day | 主题 | 类型 | 状态 |
 |---|---|---|---|
-| D1 | RN 整体架构总览：新旧架构对比 + 三线程模型 + Metro | 源码 | ✅ 已生成 |
-| D2 | 旧架构核心：Bridge + MessageQueue 序列化协议 | 源码 | ✅ 已生成 |
-| D3 | 旧架构问题总结 + 新架构四大重构动机 | 串讲 | ✅ 已生成 |
+| D1 | 从 React Web 出发理解 RN（零基础友好） | 源码 | ✅ 已优化 |
+| D2 | 代码到像素的渲染链路全景 | 源码 | ✅ 已优化 |
+| D3 | 新旧架构对开发者的实际影响（踩坑对照） | 串讲 | ✅ 已优化 |
 | D4 | JSI：HostObject、同步调用 | 源码 | ✅ 已生成 |
 | D5 | Hermes：AOT 字节码、无 JIT、Hades GC | 源码 | ✅ 已生成 |
 | D6 | Fabric 渲染管线：Render/Commit/Mount | 源码 | ✅ 已生成 |
