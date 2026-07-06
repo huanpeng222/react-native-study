@@ -2,10 +2,58 @@
 
 > 类型：源码 | 源码依据：`reactnative.dev/architecture/fabric-renderer`、`reactnative.dev/architecture/render-pipeline`（React Native 官方架构文档）
 
-## 入场自测题
+> ⚠️ 本篇是源码层，但今天有个巨大优势：**你在 react-source-study 里学过的 Fiber、双缓存、diff，几乎都能直接搬过来用**。开头 0 节先帮你把"已知"和"新东西"划清楚，你会发现 Fabric 的一大半你早就会了。
 
-1. React 的 Reconciler（Fiber）在 RN 里还在跑吗，还是被 Fabric 完全取代了？
-2. "不可变的 Shadow Tree"和"多版本共存"之间是什么关系？
+## 入场自测题（基于你学过的 React 源码）
+
+1. 在 react-source-study 里，React 把你的 `<App/>` 组件最终归约成了一棵什么树？这棵树上的节点长什么样（叫什么）？
+2. React 的"双缓存"机制你还记得吗——同时存在几棵树、它们什么关系？（提示：current 和 workInProgress）
+
+---
+
+## 〇、先站在你已会的 React 上看 Fabric（零基础铺垫）
+
+### 你在 Web 上其实已经走过一遍这条路
+
+回忆一下你在 react-source-study 学的 Web 渲染全流程，它大致是这样：
+
+```
+你写的 JSX
+   → React Element（虚拟 DOM）
+   → Fiber 树（Reconciler 在这里做 diff、算出哪里变了）
+   → 最终调用 document.createElement / node.style.x = y，改真实 DOM
+```
+
+**关键点**：React 自己**只负责算出"该怎么改"，不负责真正操作 DOM**。真正把变化落到 DOM 上的那一步（`createElement`、`appendChild`），是 react-dom 这个"渲染器"干的。React 核心（Reconciler）和渲染器（react-dom）是**分开的两层**。
+
+### Fabric = RN 世界里的"react-dom"
+
+现在把上面那条链路搬到 RN：前半段**一模一样**，只有最后一段"落地目标"变了：
+
+```
+你写的 JSX
+   → React Element               ← 和 Web 完全一样
+   → Fiber 树（同一套 Reconciler，同一套 diff）  ← 和 Web 完全一样！
+   → Fabric 把它变成原生 View（UIView / android.view.View）  ← 这里换人了
+```
+
+**所以今天最重要的一句话，先记死：**
+
+> **Fabric 不是"新的 React"，Fabric 是 RN 版的渲染器——相当于 Web 里的 react-dom。** React 那套 Fiber/diff 还在原地跑，没被动过。
+
+这一点极其重要，因为网上很多文章会误导你说"Fabric 重写了 React 的 diff 算法"——**这是错的**，本篇第三节会专门澄清。你带着"Fabric ≈ react-dom"这个正确锚点往下读，就不会被绕晕。
+
+### 今天的 3 个新名词，用你已会的东西对号入座
+
+| Fabric 新名词 | 你已经会的对应物 | 差别在哪 |
+|---|---|---|
+| **Shadow Tree（影子树）** | Fiber 树 / 虚拟 DOM | 这是 C++ 层的一棵树，专门描述"UI 长什么样、多大、在哪"，是 Fabric 用来算布局的 |
+| **Shadow Node（影子节点）** | Fiber 节点 | 一个 `<View>` 对应一个 Shadow Node，就像一个 `<div>` 对应一个 Fiber 节点 |
+| **Render → Commit → Mount 三阶段** | React 的 render 阶段 + commit 阶段 | RN 把"落地到原生 View"这段拆得更细，因为要跨线程、要算布局 |
+
+还有一个你**已经会、只是换了个场景**的机制：**不可变 + 多版本共存**。这其实就是你学过的**双缓存**——React 里 current 树和 workInProgress 树同时存在，更新时构建新树、完成后整棵切换，而不是就地改旧树。Fabric 的 Shadow Tree 用的是完全一样的思路（不可变、每次更新建新树），今天你会看到它换了套说法叫"next tree / rendered tree"。
+
+带着这些锚点，下面进入正题——你会发现大部分内容是"哦，这不就是我会的那个东西换到 C++ 了嘛"。
 
 ---
 
